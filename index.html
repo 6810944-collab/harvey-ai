@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
+<title>HARVEY | Personal AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:#f4f5fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:650px;margin:auto;padding:22px 18px 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px}
+.logo span{color:#8c78ff}
+.status{font-size:12px;color:#65dba5;background:#153528;padding:7px 11px;border-radius:20px}
+h1{font-size:29px;margin:8px 0}
+.sub{color:#9298aa;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:23px 0}
+.card,.panel{background:#141824;border:1px solid #252b3b;border-radius:17px;padding:17px}
+.number{font-size:27px;font-weight:750;margin-top:10px}
+.muted{color:#969caf;font-size:12px}
+nav{display:flex;gap:8px;overflow-x:auto;margin:25px 0}
+nav button{white-space:nowrap;background:#171c29;color:#aeb4c6;border:1px solid #292f40;border-radius:11px;padding:11px 15px}
+nav button.active{background:#735bdb;color:white;border-color:#735bdb}
+h2{font-size:17px;margin:0 0 15px}
+.panel{margin-bottom:15px}
+input,textarea,select{width:100%;background:#0c101a;border:1px solid #30374a;color:white;border-radius:10px;padding:13px;margin:8px 0 15px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:#aeb4c6}
+.primary{background:#765ce8;color:white;border:0;border-radius:10px;padding:13px 16px;font-weight:650;width:100%;cursor:pointer}
+.secondary{background:#242a3a;color:white;border:1px solid #363e52;border-radius:9px;padding:10px 13px;cursor:pointer}
+.message{background:#0d121d;border:1px solid #292f40;border-radius:12px;padding:13px;margin:10px 0;cursor:pointer}
+.message strong{font-size:14px}
+.message p{font-size:13px;color:#a4aabc;margin:7px 0 0}
+.reply{background:#172b2a;border:1px solid #28534a;border-radius:12px;padding:14px;line-height:1.5;margin:12px 0}
+.page{display:none}
+.page.active{display:block}
+.tag{font-size:11px;color:#a995ff}
+footer{text-align:center;color:#666e80;font-size:11px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">HAR<span>V</span>EY</div>
+<div class="status">● DEMO MODE</div>
+</header>
+
+<section class="page active" id="dashboard">
+<p class="tag">PERSONAL AI ASSISTANT</p>
+<h1>Welcome back.</h1>
+<p class="sub">Your personal communication center.</p>
+<div class="stats">
+<div class="card"><div class="muted">Sample messages</div><div class="number">03</div></div>
+<div class="card"><div class="muted">Replies prepared</div><div class="number" id="replyCount">00</div></div>
+</div>
+<div class="panel">
+<h2>HARVEY status</h2>
+<p class="sub">AI reply generator: Ready for testing</p>
+<p class="sub">Instagram connection: Not connected</p>
+<p class="sub">Automation: Demo only</p>
+</div>
+<div class="panel">
+<h2>Quick action</h2>
+<button class="primary" onclick="showPage('generator')">✦ Generate a reply</button>
+</div>
+</section>
+
+<section class="page" id="inbox">
+<h1>Inbox</h1>
+<p class="sub">Example conversations for testing.</p>
+<div class="message" onclick="selectMessage('Hey, what are you doing?')">
+<strong>Alex</strong><p>Hey, what are you doing?</p>
+</div>
+<div class="message" onclick="selectMessage('Are you coming tomorrow?')">
+<strong>Jamie</strong><p>Are you coming tomorrow?</p>
+</div>
+<div class="message" onclick="selectMessage('Did you finish the homework?')">
+<strong>Sam</strong><p>Did you finish the homework?</p>
+</div>
+</section>
+
+<section class="page" id="generator">
+<h1>AI Reply</h1>
+<p class="sub">Create a suggested response.</p>
+<div class="panel">
+<label>Incoming message</label>
+<textarea id="incoming" placeholder="Paste a message here..."></textarea>
+<label>Who is messaging?</label>
+<select id="relationship">
+<option>Friend</option>
+<option>Close friend</option>
+<option>Acquaintance</option>
+<option>Teacher or adult</option>
+</select>
+<label>Reply style</label>
+<select id="tone">
+<option>Natural and casual</option>
+<option>Short and straightforward</option>
+<option>Friendly and expressive</option>
+<option>Polite and respectful</option>
+</select>
+<button class="primary" onclick="generate()">✦ Generate reply</button>
+<div id="result" style="display:none">
+<p class="tag">SUGGESTED REPLY</p>
+<div class="reply" id="reply"></div>
+<button class="secondary" onclick="copyReply()">Copy reply</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="profile">
+<h1>Writing profile</h1>
+<p class="sub">Teach HARVEY how you communicate.</p>
+<div class="panel">
+<label>Describe your writing style</label>
+<textarea id="writingStyle" placeholder="Example: I use lowercase, casual expressions and short sentences..."></textarea>
+<label>Example messages you actually write</label>
+<textarea id="examples" placeholder="Add examples of your messages..."></textarea>
+<button class="primary" onclick="saveProfile()">Save writing profile</button>
+<p class="muted" id="saved"></p>
+</div>
+</section>
+
+<section class="page" id="settings">
+<h1>Settings</h1>
+<div class="panel">
+<h2>Operating mode</h2>
+<select id="mode" onchange="saveMode()">
+<option>Manual</option>
+<option>Semi-auto</option>
+<option>Auto</option>
+</select>
+<p class="muted">All modes are simulations in this version. No messages are sent.</p>
+</div>
+<div class="panel">
+<h2>About HARVEY</h2>
+<p class="sub">Personal AI Reply Assistant</p>
+<p class="muted">Version 1.0 · Free prototype</p>
+</div>
+</section>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Home</button>
+<button onclick="showPage('inbox',this)">Inbox</button>
+<button onclick="showPage('generator',this)">AI Reply</button>
+<button onclick="showPage('profile',this)">Profile</button>
+<button onclick="showPage('settings',this)">Settings</button>
+</nav>
+<footer>HARVEY · YOUR PERSONAL AI ASSISTANT</footer>
+</div>
+
+<script>
+let count=0;
+let lastReply='';
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+else document.querySelectorAll('nav button')[['dashboard','inbox','generator','profile','settings'].indexOf(id)].classList.add('active');
+}
+function selectMessage(message){
+document.getElementById('incoming').value=message;
+showPage('generator');
+}
+function generate(){
+let msg=document.getElementById('incoming').value.trim();
+if(!msg){alert('Enter a message first!');return}
+let relation=document.getElementById('relationship').value;
+let tone=document.getElementById('tone').value;
+let answer;
+if(/tomorrow|coming|free/i.test(msg)){
+answer=relation==='Teacher or adult'?'Thank you for asking. I will check and let you know.':"I think so! What time were you thinking?";
+}else if(/homework|finished|assignment/i.test(msg)){
+answer="I'm still working on it. How about you?";
+}else if(/doing|what's up|wyd/i.test(msg)){
+answer="Not much, just chilling. What about you?";
+}else{
+answer=tone==='Polite and respectful'?"Thanks for your message! I'll get back to you soon.":"Haha, got you! Tell me more.";
+}
+if(tone==='Short and straightforward')answer="Got it! I'll let you know.";
+if(tone==='Friendly and expressive')answer+=" haha";
+lastReply=answer;
+document.getElementById('reply').textContent=answer;
+document.getElementById('result').style.display='block';
+count++;
+document.getElementById('replyCount').textContent=String(count).padStart(2,'0');
+}
+function copyReply(){
+if(lastReply)navigator.clipboard.writeText(lastReply).then(()=>alert('Reply copied!')).catch(()=>alert(lastReply));
+}
+function saveProfile(){
+localStorage.setItem('harveyStyle',document.getElementById('writingStyle').value);
+localStorage.setItem('harveyExamples',document.getElementById('examples').value);
+document.getElementById('saved').textContent='Writing profile saved on this device.';
+}
+function saveMode(){
+localStorage.setItem('harveyMode',document.getElementById('mode').value);
+}
+document.getElementById('writingStyle').value=localStorage.getItem('harveyStyle')||'';
+document.getElementById('examples').value=localStorage.getItem('harveyExamples')||'';
+document.getElementById('mode').value=localStorage.getItem('harveyMode')||'Manual';
+</script>
+</body>
+</html>
